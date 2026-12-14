@@ -1,10 +1,12 @@
 # ============================================================
 # TMC SMART Website — Multi-stage Production Dockerfile
-# Next.js 16 · React 19 · Node 20 Alpine · Standalone output
+# Next.js 16 · React 19 · Node 24 Alpine · Standalone output
 # ============================================================
 
 # ---------- Stage 1: base image ----------
-FROM node:20-alpine AS base
+# Pinned by version and digest: Node 24 LTS, end of life 2028-04-30.
+# To update: new tag and its digest from hub.docker.com/_/node, in the same line.
+FROM node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0 AS base
 # libc6-compat is needed by some native Node addons on Alpine
 RUN apk add --no-cache libc6-compat
 
@@ -14,7 +16,7 @@ WORKDIR /app
 
 # Copy package manifests first for better layer caching
 COPY package.json package-lock.json* ./
-RUN npm ci --frozen-lockfile
+RUN npm ci
 
 # ---------- Stage 3: build ----------
 FROM base AS builder
@@ -42,6 +44,11 @@ RUN npm run build
 FROM base AS runner
 WORKDIR /app
 
+# The commit this image was built from (docker-compose.yml passes APP_TAG).
+ARG APP_TAG=unknown
+LABEL org.opencontainers.image.revision=${APP_TAG} \
+      org.opencontainers.image.source=https://github.com/tmc2020id/portal
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -57,6 +64,11 @@ RUN mkdir .next && chown nextjs:nodejs .next
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static    ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public          ./public
+
+# docker-compose.yml runs this image read-only and mounts tmpfs on these two,
+# the only folders Next.js writes to at runtime.
+RUN mkdir -p .next/cache .next/server/route-cache \
+ && chown nextjs:nodejs .next/cache .next/server/route-cache
 
 USER nextjs
 

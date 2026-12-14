@@ -1,9 +1,10 @@
 # ============================================================
 # TMC SMART Website — Docker Compose
-# Usage:
-#   docker compose up --build          # build & start
-#   docker compose up -d               # run in background
-#   docker compose down                # stop & remove
+# APP_TAG names the image after the commit it was built from. Every command
+# needs it, so an untagged or unreviewed image can't start by accident:
+#   export APP_TAG=$(git rev-parse --short=12 HEAD)
+#   docker compose build
+#   docker compose up -d --no-build
 # ============================================================
 
 services:
@@ -16,7 +17,8 @@ services:
       # Default to localhost to avoid accidental production URL baking.
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-    image: website-tmc:latest
+        APP_TAG: ${APP_TAG:?set APP_TAG to the commit, see the top of docker-compose.yml}
+    image: website-tmc:${APP_TAG}
     container_name: website-tmc
     ports:
       - "3000:3000"
@@ -28,8 +30,23 @@ services:
       ODOO_USER: ${ODOO_USER:-}
       ODOO_API_KEY: ${ODOO_API_KEY:-}
     restart: unless-stopped
+    # Hardening: the image runs as a non-root user (Dockerfile), can't change its
+    # own files, and has no Linux capabilities. tmpfs counts towards mem_limit.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 2
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+      - /app/.next/cache:rw,noexec,nosuid,nodev,size=192m,uid=1001,gid=1001,mode=0750
+      - /app/.next/server/route-cache:rw,noexec,nosuid,nodev,size=64m,uid=1001,gid=1001,mode=0750
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1"]
+      # 127.0.0.1, not localhost: the server listens on IPv4 only and localhost
+      # resolves to ::1 first.
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/ || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

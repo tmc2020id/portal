@@ -82,7 +82,8 @@ Build the production image:
 ```bash
 docker build \
   --build-arg NEXT_PUBLIC_SITE_URL=https://www.tmcsmart.com \
-  -t website-tmc:latest .
+  --build-arg APP_TAG=$(git rev-parse --short=12 HEAD) \
+  -t website-tmc:$(git rev-parse --short=12 HEAD) .
 ```
 
 If `NEXT_PUBLIC_SITE_URL` is omitted, Docker now defaults to `http://localhost:3000` to avoid accidentally baking a production URL into local builds.
@@ -93,7 +94,7 @@ Run the container:
 docker run -d \
   --name website-tmc \
   -p 3000:3000 \
-  website-tmc:latest
+  website-tmc:$(git rev-parse --short=12 HEAD)
 ```
 
 Stop and remove it:
@@ -118,10 +119,12 @@ NEXT_PUBLIC_SITE_URL=https://www.tmcsmart.com
 
 For local-only Compose testing, you can keep `http://localhost:3000`.
 
-3. Build and start the service:
+3. Build and start the service. `APP_TAG` names the image after the commit, and every Compose command needs it:
 
 ```bash
-docker compose up --build -d
+export APP_TAG=$(git rev-parse --short=12 HEAD)
+docker compose build
+docker compose up -d --no-build
 ```
 
 4. Check status and logs:
@@ -137,16 +140,13 @@ docker compose logs -f website-tmc
 docker compose down
 ```
 
-6. Rebuild after content or environment changes that affect the public bundle:
-
-```bash
-docker compose up --build -d
-```
+6. After content or environment changes that affect the public bundle, repeat step 3.
 
 ## Deployment Notes
 
-- The image uses a multi-stage Dockerfile based on `node:20-alpine`
-- The production container runs as a non-root user
+- The image uses a multi-stage Dockerfile based on Node 24 LTS on Alpine, pinned by version and digest
+- The production container runs as a non-root user with a read-only filesystem, no Linux capabilities, and memory, CPU and process limits (`docker-compose.yml`)
+- Next.js writes only to `/app/.next/cache` and `/app/.next/server/route-cache`; both are tmpfs, so those caches start empty after a restart
 - The app depends on `output: "standalone"` in `next.config.ts`
 - `docker-compose.yml` publishes the app on port `3000`
 - The Compose service includes a basic HTTP healthcheck on `/`
@@ -155,9 +155,10 @@ docker compose up --build -d
 ## Recommended VPS Release Flow
 
 ```bash
-git pull
-cp .env.example .env
-docker compose up --build -d
+git pull --ff-only
+export APP_TAG=$(git rev-parse --short=12 HEAD)
+docker compose build
+docker compose up -d --no-build
 docker compose ps
 docker compose logs -f website-tmc
 ```
