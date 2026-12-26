@@ -97,12 +97,13 @@ jobs:
       # Same limits as docker-compose.yml, without Odoo: the pages must still open.
       - name: Start it locked down and open its pages
         run: |
-          docker run -d --name t --read-only --cap-drop ALL \
+          docker run -d --name smoke --read-only --cap-drop ALL \
             --security-opt no-new-privileges:true --memory 768m --pids-limit 128 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
             --tmpfs /app/.next/cache:rw,noexec,nosuid,nodev,size=192m,uid=1001,gid=1001,mode=0750 \
             --tmpfs /app/.next/server/route-cache:rw,noexec,nosuid,nodev,size=64m,uid=1001,gid=1001,mode=0750 \
             -p 127.0.0.1:3000:3000 "$IMAGE:$TAG"
+          trap 'docker logs smoke' EXIT
           for i in $(seq 1 30); do
             curl -sf -o /dev/null http://127.0.0.1:3000/ && break
             sleep 1
@@ -117,8 +118,6 @@ jobs:
             check 200 "$p"
           done
           check 404 /no-such-page
-          docker logs t
-          docker rm -f t
 
       # A trial build ends here: nothing leaves the runner.
       - name: Publish
