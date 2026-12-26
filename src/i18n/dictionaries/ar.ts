@@ -16,8 +16,6 @@ export const ar: Dictionary = {
     primaryLabel: "القائمة الرئيسية",
     mobileLabel: "قائمة الجوال",
     toggleLabel: "فتح القائمة وإغلاقها",
-    aiLabel: "افتح TMC AI",
-    aiBadge: "تجريبي",
     switchLabel: "English",
     switchAriaLabel: "View the site in English",
     tool: {

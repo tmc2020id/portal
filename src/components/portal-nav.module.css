@@ -72,43 +72,6 @@
     transform var(--duration-fast) var(--ease-standard);
 }
 
-.aiShortcut,
-.mobileExternalLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, rgba(var(--brand-blue-rgb), 0.12), rgba(var(--brand-orange-rgb), 0.16));
-  color: var(--ink);
-  box-shadow: var(--shadow-control);
-  transition:
-    transform var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    background var(--duration-fast) var(--ease-standard);
-}
-
-.aiShortcutLabel {
-  font-size: var(--text-caption);
-  font-weight: 600;
-  letter-spacing: var(--tracking-ui);
-  white-space: nowrap;
-}
-
-.aiBadge {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-glass-strong);
-  color: var(--muted);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 .localeSwitch {
   display: inline-flex;
   align-items: center;
@@ -127,17 +90,6 @@
   transition:
     transform var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
-}
-
-.sparkIcon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 :global([dir="rtl"]) .navLink {
@@ -221,11 +173,6 @@
   justify-content: flex-start;
 }
 
-.mobileExternalLink {
-  justify-content: flex-start;
-  padding: 0 18px;
-}
-
 .footer {
   width: min(var(--container), calc(100% - var(--page-inset)));
   margin: 0 auto;
@@ -249,14 +196,6 @@
     color: var(--ink);
     background: var(--fill-hover);
     transform: translateY(-1px);
-  }
-
-  .aiShortcut:hover,
-  .mobileExternalLink:hover {
-    transform: translateY(-1px);
-    border-color: var(--line-strong);
-    background: linear-gradient(135deg, rgba(var(--brand-blue-rgb), 0.18), rgba(var(--brand-orange-rgb), 0.22));
-    box-shadow: var(--shadow-control-hover);
   }
 
   .localeSwitch:hover {
@@ -298,17 +237,6 @@
 
   .brandMark {
     width: clamp(84px, 24vw, 104px);
-  }
-
-  .aiShortcut {
-    width: 48px;
-    min-width: 48px;
-    padding: 0;
-  }
-
-  .aiShortcutLabel,
-  .aiShortcut .aiBadge {
-    display: none;
   }
 
   .localeSwitch {

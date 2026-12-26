@@ -59,8 +59,6 @@ export const en = {
     primaryLabel: "Primary",
     mobileLabel: "Mobile",
     toggleLabel: "Toggle navigation",
-    aiLabel: "Open TMC AI",
-    aiBadge: "Beta",
     switchLabel: "العربية",
     switchAriaLabel: "اعرض الموقع بالعربية",
     tool: {
