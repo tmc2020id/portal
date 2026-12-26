@@ -34,6 +34,8 @@ type PageMetadataInput = {
   title: string;
   description: string;
   imageAlt: string;
+  // Page-specific share image, 1200x630. Defaults to the site's own card.
+  image?: string;
 };
 
 // Title, description, canonical/hreflang links and the social share card
@@ -45,9 +47,10 @@ export function pageMetadata({
   title,
   description,
   imageAlt,
+  image: pageImage,
 }: PageMetadataInput): Metadata {
   const url = localizeHref(locale, path);
-  const image = { url: shareImage(locale), width: 1200, height: 630, alt: imageAlt };
+  const image = { url: pageImage ?? shareImage(locale), width: 1200, height: 630, alt: imageAlt };
 
   return {
     title,

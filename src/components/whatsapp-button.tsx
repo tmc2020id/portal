@@ -2,10 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { getConsentState, subscribeConsent, type ConsentState } from "@/lib/analytics";
+import { whatsappHref } from "@/lib/whatsapp";
 import styles from "./whatsapp-button.module.css";
-
-// Sales and WhatsApp number shown in the company details (+963 965 445 580).
-const WHATSAPP_NUMBER = "963965445580";
 
 type WhatsAppButtonProps = {
   label: string;
@@ -26,12 +24,10 @@ export function WhatsAppButton({ label, message }: WhatsAppButtonProps) {
     return null;
   }
 
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
   return (
     <a
       className={styles.button}
-      href={href}
+      href={whatsappHref(message)}
       target="_blank"
       rel="noopener"
       aria-label={label}

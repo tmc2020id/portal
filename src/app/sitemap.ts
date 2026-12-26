@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { tmdProductPath, tmdProducts } from "@/data/tmd-products";
 import { localizeHref } from "@/i18n/config";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tmcsmart.com";
@@ -7,6 +8,7 @@ const routes = [
   "/",
   "/about-us",
   "/products",
+  ...tmdProducts.map((product) => tmdProductPath(product.slug)),
   "/services",
   "/special-orders",
   "/contact",

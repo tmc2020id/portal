@@ -92,6 +92,41 @@ export async function getOdooProducts(locale: Locale, limit = 8): Promise<OdooPr
   }
 }
 
+async function fetchOdooProductHref(locale: Locale, id: number): Promise<string | null> {
+  const uid = await odooLogin();
+
+  const [record] = await jsonRpc<Pick<OdooProductRecord, "website_url">[]>("object", "execute_kw", [
+    ODOO_DB,
+    uid,
+    ODOO_API_KEY,
+    "product.template",
+    "search_read",
+    [[["id", "=", id], ["website_published", "=", true], ["sale_ok", "=", true]]],
+    { fields: ["website_url"], limit: 1, context: { lang: odooLang[locale] } },
+  ]);
+
+  return record ? `${ODOO_URL}${shopPrefix[locale]}${record.website_url}` : null;
+}
+
+const cachedOdooProductHref = unstable_cache(fetchOdooProductHref, ["odoo-product-href"], {
+  revalidate: 3600,
+});
+
+// Store page of one product, or null while it is unpublished or Odoo can't be
+// reached. Publishing it in Odoo is enough for the link to appear within the hour.
+export async function getOdooProductHref(locale: Locale, id: number): Promise<string | null> {
+  if (!ODOO_DB || !ODOO_USER || !ODOO_API_KEY) {
+    return null;
+  }
+
+  try {
+    return await cachedOdooProductHref(locale, id);
+  } catch (error) {
+    console.error("Odoo product link fetch failed:", error);
+    return null;
+  }
+}
+
 // The shop's "Tech Blog". The other blog holds company news.
 const TECH_BLOG_ID = 4;
 

@@ -1,0 +1,84 @@
+.section {
+  width: min(var(--container), calc(100% - var(--page-inset)));
+  margin: 0 auto;
+}
+
+.section h2 {
+  font-size: var(--text-display-5);
+  font-weight: 500;
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-title);
+}
+
+.body {
+  max-width: 60ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(110px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  max-width: 611px;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-glass-card);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+}
+
+.card h3 {
+  font-size: var(--text-title-sm);
+  font-weight: 500;
+  line-height: var(--leading-title);
+}
+
+.card p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .section {
+    width: min(100%, calc(100% - 24px));
+  }
+
+  .card {
+    grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px;
+  }
+}

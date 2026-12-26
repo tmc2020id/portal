@@ -37,7 +37,7 @@
 | `language_switch` | زر تبديل اللغة | `placement`, `from_lang`, `to_lang` |
 | `special_order_request` | زر «تواصل معنا» بصفحة الطلبات الخاصة | `placement` |
 
-`placement` بيقول وين كان الرابط: `floating` (زر الواتساب العائم)، `header`، `footer`، `hero`، `product_grid`، `main`، أو `id` القسم.
+`placement` بيقول وين كان الرابط: `floating` (زر الواتساب العائم)، `header`، `footer`، `hero`، `product_grid`، `product_page` (صفحات منتجات TMD)، `main`، أو `id` القسم.
 
 كل حدث بيروح للأداتين. Umami بيضيف «tag» بلغة الصفحة (`ar` أو `en`) حتى نفصل التقارير حسب اللغة.
 

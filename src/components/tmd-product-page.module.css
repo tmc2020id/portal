@@ -1,0 +1,361 @@
+/* Phone first: most visitors arrive from the QR code on the box. */
+.pageShell {
+  min-height: 100vh;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--surface-wash-top) 0%, var(--surface-wash-mid) 40%, var(--surface) 100%);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 7vw, 96px);
+  padding-bottom: 140px;
+}
+
+.hero,
+.section {
+  width: min(var(--container), calc(100% - var(--page-inset)));
+  margin: 0 auto;
+}
+
+.hero {
+  display: grid;
+  gap: 32px;
+  /* Clears the floating nav. */
+  padding-top: clamp(112px, 12vw, 170px);
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.eyebrow {
+  color: var(--brand-blue);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.heroCopy h1 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-display-4);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+
+.heroCopy h1 small {
+  color: var(--muted);
+  font-size: var(--text-title-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.heroCopy p {
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: var(--text-body-lg);
+  line-height: 1.8;
+}
+
+.heroCopy .tagline {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 1px solid var(--action);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+}
+
+.primaryAction {
+  background: var(--action);
+  color: var(--on-inverse);
+}
+
+.secondaryAction {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.heroImage {
+  display: grid;
+  place-items: center;
+  padding: clamp(28px, 6vw, 64px) clamp(20px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(160deg, rgba(var(--brand-blue-rgb), 0.16), rgba(var(--brand-orange-rgb), 0.12));
+}
+
+.heroImage img {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+
+.section h2 {
+  font-size: var(--text-display-5);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-title);
+}
+
+.section h3 {
+  font-size: var(--text-title-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.section p {
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: 1.8;
+}
+
+.sectionIntro {
+  max-width: 64ch;
+  margin-top: 14px;
+}
+
+/* ---------- Key facts ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--line);
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 20px;
+  background: var(--surface);
+}
+
+.facts strong {
+  font-size: var(--text-title-sm);
+  font-weight: 600;
+}
+
+.facts span {
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.6;
+}
+
+/* ---------- Set-up ---------- */
+.steps {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-disc);
+  background: var(--brand-blue);
+  color: var(--on-inverse);
+  font-weight: 600;
+}
+
+.steps p {
+  grid-column: 2;
+  margin-top: 4px;
+}
+
+/* ---------- VLAN button ---------- */
+.modes {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.mode {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.mode h3 {
+  margin-top: 20px;
+}
+
+.mode p {
+  margin-top: 8px;
+}
+
+.ports {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 420px;
+}
+
+.port {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: rgba(var(--brand-blue-rgb), 0.14);
+  color: var(--brand-blue);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.portRouter {
+  background: var(--brand-blue);
+  color: var(--on-inverse);
+}
+
+/* A solid frame around each port: it can't see its neighbours. */
+.portIsolated {
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.ports small {
+  grid-column: 1 / span 3;
+  color: var(--brand-blue);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+
+.section .note {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-inline-start: 3px solid var(--brand-orange);
+  background: rgba(var(--brand-orange-rgb), 0.08);
+  color: var(--ink);
+}
+
+/* ---------- Specifications ---------- */
+.specs {
+  margin-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.specs div {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.7;
+}
+
+.specs dt {
+  color: var(--muted);
+}
+
+/* ---------- Warranty and support ---------- */
+.support {
+  display: grid;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.support p {
+  max-width: 56ch;
+  margin-top: 8px;
+}
+
+.support a {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 0;
+  color: var(--brand-blue);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryAction:hover {
+    background: var(--action-hover);
+  }
+
+  .secondaryAction:hover {
+    border-color: var(--action);
+  }
+
+  .eyebrow:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (min-width: 721px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .modes,
+  .support {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specs {
+    max-width: 900px;
+  }
+}
+
+@media (min-width: 1101px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hero,
+  .section {
+    width: min(100%, calc(100% - 24px));
+  }
+
+  .actions,
+  .actions a {
+    width: 100%;
+  }
+}
