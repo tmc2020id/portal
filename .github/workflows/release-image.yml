@@ -1,0 +1,143 @@
+# Builds the production image away from the server, which it never touches:
+# the server pulls the finished image by digest, after the security verdict.
+name: Release image
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full id of the commit to build (must be the tip of master)
+        required: true
+      publish:
+        description: Push the image to ghcr.io and sign it. Leave off for a trial build
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-image
+  cancel-in-progress: false
+
+jobs:
+  # npm packages and lint plugins run here, with a read-only token.
+  checks:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build only the commit that was asked for
+        env:
+          WANTED: ${{ inputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$WANTED"
+
+      - name: Look for secrets in the whole history
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner .
+
+      - name: Audit, install from the lockfile, types and lint
+        run: |
+          npm audit --omit=dev --package-lock-only
+          npm audit --package-lock-only --audit-level=critical
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npm run lint
+
+  image:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: ghcr.io/tmc2020id/portal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No registry login yet: nothing that runs in the build can publish.
+      - name: Build
+        run: |
+          TAG="${GITHUB_SHA:0:12}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          docker build --provenance=false --sbom=false \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://tmcsmart.com \
+            --build-arg APP_TAG="$TAG" \
+            -t "$IMAGE:$TAG" .
+
+      # The image is public: stop if an environment file got into it.
+      - name: Look for environment files in the image
+        run: |
+          docker create --name files "$IMAGE:$TAG"
+          docker export files | tar -t > /tmp/files.txt
+          docker rm files
+          test "$(wc -l < /tmp/files.txt)" -gt 1000
+          if grep -E '(^|/)\.env($|\.)' /tmp/files.txt | grep -v '\.env\.example$'; then
+            echo "environment file in the image"
+            exit 1
+          fi
+
+      # Same limits as docker-compose.yml, without Odoo: the pages must still open.
+      - name: Start it locked down and open its pages
+        run: |
+          docker run -d --name t --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --memory 768m --pids-limit 128 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
+            --tmpfs /app/.next/cache:rw,noexec,nosuid,nodev,size=192m,uid=1001,gid=1001,mode=0750 \
+            --tmpfs /app/.next/server/route-cache:rw,noexec,nosuid,nodev,size=64m,uid=1001,gid=1001,mode=0750 \
+            -p 127.0.0.1:3000:3000 "$IMAGE:$TAG"
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:3000/ && break
+            sleep 1
+          done
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$2")
+            echo "$code $2"
+            test "$code" = "$1"
+          }
+          for p in / /en /products /en/products /products/tmd-sw08g /products/tmd-sw08f \
+                   /services /contact /faq /return-policy /privacy-policy /sitemap.xml /robots.txt; do
+            check 200 "$p"
+          done
+          check 404 /no-such-page
+          docker logs t
+          docker rm -f t
+
+      # A trial build ends here: nothing leaves the runner.
+      - name: Publish
+        id: publish
+        if: inputs.publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG"
+          docker logout ghcr.io
+          DIGEST=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$TAG" | grep "^$IMAGE@" | cut -d@ -f2)
+          echo "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'Commit: `%s`\n\nImage: `%s@%s`\n' "$GITHUB_SHA" "$IMAGE" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+      # Signed statement: this digest came from this workflow and this commit.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: inputs.publish
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.publish.outputs.digest }}

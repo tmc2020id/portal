@@ -26,6 +26,7 @@ export default async function Home({
 
   return (
     <HomePortal
+      key={locale}
       locale={locale}
       dict={{ home: dict.home, nav: dict.nav }}
       blogPosts={blogPosts}

@@ -277,24 +277,19 @@ export function HomePortal({ locale, dict, store, blogPosts: liveBlogPosts }: Ho
       current === featureSlides.length - 1 ? 0 : current + 1,
     );
 
+  // Runs once per language: the page gives this component a key per locale.
   useEffect(() => {
-    setTypedCount(0);
-    setTypingComplete(false);
-    setHeroActionsVisible(false);
-
-    if (typeof window === "undefined") {
-      return;
-    }
-
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
-      setTypedCount(allTypingCharacters.length);
-      setTypingComplete(true);
-      setHeroActionsVisible(true);
-      return;
+      const timer = window.setTimeout(() => {
+        setTypedCount(allTypingCharacters.length);
+        setTypingComplete(true);
+        setHeroActionsVisible(true);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
 
     const timers: number[] = [];

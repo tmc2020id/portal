@@ -7,8 +7,7 @@
 # Pinned by version and digest: Node 24 LTS, end of life 2028-04-30.
 # To update: new tag and its digest from hub.docker.com/_/node, in the same line.
 FROM node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0 AS base
-# libc6-compat is needed by some native Node addons on Alpine
-RUN apk add --no-cache libc6-compat
+# No extra Alpine packages: the lockfile has musl builds of sharp and swc.
 
 # ---------- Stage 2: install dependencies ----------
 FROM base AS deps
