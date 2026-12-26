@@ -118,6 +118,11 @@ jobs:
             check 200 "$p"
           done
           check 404 /no-such-page
+          # Next.js sends the original file when sharp fails: the PNG logo must come back as WebP.
+          type=$(curl -s -o /dev/null -w '%{content_type}' -H 'Accept: image/webp' \
+            'http://127.0.0.1:3000/_next/image?url=%2Flogo-transparent.png&w=640&q=75')
+          echo "logo: $type"
+          test "$type" = image/webp
 
       # A trial build ends here: nothing leaves the runner.
       - name: Publish
